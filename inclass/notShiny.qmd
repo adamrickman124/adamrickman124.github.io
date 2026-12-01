@@ -1,0 +1,17 @@
+---
+title: "notShiny"
+format: html
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+bins = 20
+adjust = 2
+ggplot(faithful, aes(x = eruptions, y = after_stat(density))) +
+  geom_histogram(bins = bins)
+```

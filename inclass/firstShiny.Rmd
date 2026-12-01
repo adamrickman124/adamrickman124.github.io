@@ -1,0 +1,83 @@
+---
+title: "shiny_start"
+output: html_document
+date: "2026-11-24"
+runtime: shiny
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+This R Markdown document is made interactive using Shiny. Unlike the more traditional workflow of creating static reports, you can now create documents that allow your readers to change the assumptions underlying your analysis and see the results immediately. 
+
+To learn more, see [Interactive Documents](http://rmarkdown.rstudio.com/authoring_shiny.html).
+
+## Inputs and Outputs
+
+You can embed Shiny inputs and outputs in your document. Outputs are automatically updated whenever inputs change.  This demonstrates how a standard R plot can be made interactive by wrapping it in the Shiny `renderPlot` function. The `selectInput` and `sliderInput` functions create the input widgets used to drive the plot.
+
+```{r eruptions, echo=FALSE}
+inputPanel(
+  selectInput("n_breaks", label = "Number of bins:",
+              choices = c(10, 20, 35, 50), selected = 20),
+  
+  sliderInput("bw_adjust", label = "Bandwidth adjustment:",
+              min = 0.2, max = 2, value = 1, step = 0.2)
+)
+
+renderPlot({
+  hist(faithful$eruptions, probability = TRUE, breaks = as.numeric(input$n_breaks),
+       xlab = "Duration (minutes)", main = "Geyser eruption duration")
+  
+  dens <- density(faithful$eruptions, adjust = input$bw_adjust)
+  lines(dens, col = "blue")
+})
+```
+
+## trying to recreate graph in ggplot
+
+```{r}
+library(tidyverse)
+```
+
+```{r}
+inputPanel(
+  selectInput("n_bins", 
+              label = "Number of bins:",
+              choices = c(10, 20, 35, 50),
+              selected = 20),
+  sliderInput("den_adjust",
+              label = "Bandwidth adjustment:",
+              min = 0.2, max = 2, value = 1, step = 0.2)
+)
+renderPlot({
+  ggplot(faithful, aes(x = eruptions, y = after_stat(density))) +
+    geom_histogram(bins = as.numeric(input$n_bins), fill = "lightgray", color = "black") +
+    geom_density(adjust = as.numeric(input$den_adjust), color = "blue") +
+    theme_classic() +
+    labs(title = "Geyser eruption duration",
+         x = "Duration (minutes)",
+         y = "Density")
+})
+```
+
+## use own data
+
+```{r}
+library(datasets)
+library(lubridate)
+beavers <- beaver1 |>
+  mutate(day = day - 345,
+         hour = (time - (time %% 100))/100,
+         minute = time - (hour*100),
+         time = hm(paste(hour, minute, sep = ":")))
+```
+
+```{r}
+ggplot(beavers, aes(x = hour, y = temp)) +
+  geom_point() +
+  facet_wrap(~day)
+```

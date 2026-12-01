@@ -1,0 +1,268 @@
+---
+title: "264HW4"
+format: html
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r}
+#| include: FALSE
+
+library(tidyverse)
+library(stringr)
+library(httr2)
+library(httr)
+library(tidycensus)
+library(rvest)
+library(polite)
+library(janitor)
+```
+
+1. Build a data set for a collection of movies by completing the **FILL IN** sections in the code below:
+
+```{r}
+#| eval: FALSE
+
+omdb_api_key <- "867826b1"
+
+# Create a vector of 5 movie names you want to study
+#  - must figure out pattern in URL for obtaining different movies
+movies <- c("Pixels", "The+Waterboy", "50+First+Dates", "Happy+Gilmore", "Billy+Madison")
+
+# Set up empty tibble
+omdb <- tibble(
+  Title = character(), 
+  Rated = character(), 
+  Genre = character(),
+  Actors = character(), 
+  Metascore = double(), 
+  imdbRating = double(),
+  BoxOffice = double()
+)
+
+# Use for loop to run through API request process 5 times,
+#   each time filling the next row in the tibble
+#  - can do max of 1000 GETs per day
+for(i in 1:5) {
+  url <- str_c("https://www.omdbapi.com/?t=", movies[i], "&apikey=", omdb_api_key)
+  Sys.sleep(0.5)
+  onemovie <- GET(url)
+  details <- content(onemovie, "parse")
+  omdb[i,1] <- details$Title
+  omdb[i,2] <- details$Rated  # rating
+  omdb[i,3] <- details$Genre  # genres (single string - could be more than one)
+  omdb[i,4] <- details$Actors # actors (single string - could be more than one)
+  omdb[i,5] <- parse_number(details$Metascore)  # metascore (be sure it is numeric)
+  omdb[i,6] <- parse_number(details$imdbRating)  # imdb rating (be sure it is numeric)
+  omdb[i,7] <- parse_number(details$BoxOffice)  # box office (be sure it is numeric)
+}
+
+omdb
+
+#  could use stringr functions to further organize this data - separate 
+#    different genres, different actors, etc.  But don't need to now.
+```
+
+3.
+```{r}
+library(tidycensus)
+
+census_api_key = "c5c3fab5577989147691e0a5e6e902eb312139b3"
+
+hennepin_tidycensus <- tidycensus::get_acs(
+    year = 2021,
+    state = "MN",
+    geography = "tract",
+    variables = c("B01003_001", "B19013_001"),
+    output = "wide",
+    geometry = TRUE,
+    county = "Hennepin",   # specify county in call
+    show_call = TRUE, # see resulting query
+    key = census_api_key
+)
+hennepin_tidycensus
+```
+
+```{r}
+#| warning: FALSE
+#| message: FALSE
+
+# Rename cryptic variables from the census form
+hennepin_tidycensus <- hennepin_tidycensus |>
+  rename(population = B01003_001E,
+         population_moe = B01003_001M,
+         median_income = B19013_001E,
+         median_income_moe = B19013_001M)
+
+# Look for relationships between variables with 1 row per tract
+as_tibble(hennepin_tidycensus) |>
+  ggplot(aes(x = population, y = median_income)) + 
+    geom_point() + 
+    geom_smooth(method = "lm")  
+
+# Since census data comes with the geometry of census tracts, we can 
+#   plot with geom_sf
+ggplot(data = hennepin_tidycensus) + 
+  geom_sf(aes(fill = median_income), colour = "white", linetype = 2) + 
+  theme_void()  
+```
+
+```{r}
+MN_tract_data <- function(year, county, variables) {
+  tidycensus::get_acs(
+    key = census_api_key,
+    state = "MN",
+    year = year,
+    geography = "tract",
+    geometry = TRUE,
+    county = county,
+    variables = {{ variables }},
+    show_call = TRUE,
+    output = "wide"
+  ) |>
+  mutate(year = year)
+}
+
+MN_tract_data(2021, "Hennepin", variables = c("B01003_001", "B19013_001"))
+```
+
+3. Use your function from (2) along with `map` and `list_rbind` to build a data set for Rice county for the years 2019-2021.  Use your scraped data to plot trends in income over time and population over time.
+
+```{r}
+multitibble <- purrr::map(c(2019, 2020, 2021), MN_tract_data, county = "Rice", variables = c("B01003_001", "B19013_001"))
+
+final_census_tibble <- list_rbind(multitibble) |>
+  rename(population = B01003_001E,
+         population_moe = B01003_001M,
+         median_income = B19013_001E,
+         median_income_moe = B19013_001M)
+
+final_census_tibble
+```
+
+```{r}
+final_census_tibble |>
+  group_by(year) |>
+  summarize(total_pop = sum(population, na.rm = TRUE)) |>
+  ggplot(aes(x = year, y = total_pop)) +
+  geom_line() +
+  geom_point()
+
+final_census_tibble |>
+  group_by(year) |>
+  summarize(med_county_income = median(median_income, na.rm = TRUE)) |>
+  ggplot(aes(x = year, y = med_county_income)) +
+  geom_line() +
+  geom_point()
+```
+
+09_table_scraping.qmd
+
+2. In 12_maps.qmd we will see how to create an interactive U.S. map showing population densities by state.  Right now, let's see if we can use our new web scraping skills to scrape the correct population density data and create a tidy data frame!
+
+A quick wikipedia search yields [this webpage](https://en.wikipedia.org/wiki/List_of_states_and_territories_of_the_United_States_by_population_density) with population densities in a nice table format.  Use our 4 steps to `rvest`ing data to acquire the data, and then create a tidy tibble with one row per state.
+
+```{r}
+robotstxt::paths_allowed("https://en.wikipedia.org/wiki/List_of_states_and_territories_of_the_United_States_by_population_density")
+
+population_density <- read_html("https://en.wikipedia.org/wiki/List_of_states_and_territories_of_the_United_States_by_population_density")
+
+temp_tables <- html_nodes(population_density, css = "table")
+temp_tables
+
+state_tables <- html_table(temp_tables, header = TRUE, fill = TRUE)
+state_tables
+
+density_table <- state_tables[[1]] |>
+  row_to_names(row_number = 1) |>
+  rename(density_mi2 = `/mi2`,
+         density_km2 = `/km2`,
+         population = Population,
+         land_area_mi2 = `mi2`,
+         land_area_km2 = `km2`) |>
+  filter(!Location %in% c("District of Colombia", "Puerto Rico", "Guam[4]", "U.S. Virgin Islands[4]", "American Samoa[4]"))
+density_table
+```
+
+## 10_web_scraping.qmd
+
+2. Go to https://www.bestplaces.net and search for Minneapolis, Minnesota.  This is a site some people use when comparing cities they might consider working in and/or moving to.  Using SelectorGadget, extract the following pieces of information from the Minneapolis page:
+
+- property crime (on a scale from 0 to 100)
+- minimum income required for a single person to live comfortably
+- average monthly rent for a 2-bedroom apartment
+- the "about" paragraph (the very first paragraph above "Location Details")
+
+and "clean up" each of these elements - i.e. numbers should be <dbl> and free of extras, strings should be <chr>, etc.
+
+You might have to use `read_html_live()` rather than `read_html()`.  It appears the html source code is not static, but the pages at this website gets built out with JavaScript.  `read_html()` should always be used first, but if it fails, then `read_html_live()` can sometimes work, even though it's slower and requires installation of Chrome.
+
+```{r}
+robotstxt::paths_allowed("https://www.bestplaces.net/city/minnesota/minneapolis")
+
+minneapolis_stats_bp <- read_html_live("https://www.bestplaces.net/city/minnesota/minneapolis")
+
+temp_property_crime <- html_nodes(minneapolis_stats_bp, ".col-4 > div:nth-child(1)")
+temp_min_income <- html_nodes(minneapolis_stats_bp, ".text-center+ .text-center div:nth-child(1)")
+temp_monthly_rent <- html_nodes(minneapolis_stats_bp, ".col-3~ .col-3+ .col-3 .mb-2")
+temp_about <- html_nodes(minneapolis_stats_bp, ".card-img-top+ .ms-3")
+```
+
+```{r}
+property_crime <- html_text(temp_property_crime) |>
+  str_remove(" / 100")
+property_crime <- parse_number(property_crime)
+property_crime
+
+min_income <- html_text(temp_min_income)
+min_income <- parse_number(min_income)
+min_income
+
+monthly_rent <- html_text(temp_monthly_rent)
+monthly_rent <- parse_number(monthly_rent)
+monthly_rent
+
+about <- html_text(temp_about)
+about <- str_trim(about)
+about
+```
+
+
+3. Write a function called `scrape_bestplaces()` with arguments for `state` and `city`.  When you run, for example, `scrape_bestplaces("minnesota", "minneapolis")`, the output should be a 1 x 6 tibble with columns for `state`, `city`, `crime`, `min_income_single`, `rent_2br`, and `about`.
+
+```{r}
+scrape_bestplaces <- function(state, city) {
+  url <- read_html_live(str_c("https://www.bestplaces.net/city/", str_to_lower(str_replace_all(state, " ", "_")), "/", str_to_lower(str_replace_all(city, " ", "_"))))
+  
+  temp_property_crime <- html_nodes(url, ".col-4 > div:nth-child(1)")
+  temp_min_income <- html_nodes(url, ".text-center+ .text-center div:nth-child(1)")
+  temp_monthly_rent <- html_nodes(url, ".col-3~ .col-3+ .col-3 .mb-2")
+  temp_about <- html_nodes(url, ".card-img-top+ .ms-3")
+  
+  property_crime <- html_text(temp_property_crime) |>
+    str_remove(" / 100")
+  property_crime <- parse_number(property_crime)
+
+  min_income <- html_text(temp_min_income)
+  min_income <- parse_number(min_income)
+
+  monthly_rent <- html_text(temp_monthly_rent)
+  monthly_rent <- parse_number(monthly_rent)
+
+  about <- html_text(temp_about)
+  about <- str_trim(about)
+  
+  final_tibble <- tibble(
+    state = state,
+    city = city,
+    property_crime = property_crime,
+    min_income = min_income,
+    monthly_rent = monthly_rent,
+    about = about
+  )
+  final_tibble
+}
+
+scrape_bestplaces("Minnesota", "Minneapolis")
+scrape_bestplaces("New York", "New York")
+```

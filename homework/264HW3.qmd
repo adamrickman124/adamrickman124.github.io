@@ -5,6 +5,13 @@ editor_options:
   chunk_output_type: console
 ---
 
+```{r}
+library(tidyverse)
+library(nycflights13)
+library(dplyr)
+library(lubridate)
+```
+
 1. Rewrite this code snippet as a function: `x / sum(x, na.rm = TRUE)`.  This code creates weights which sum to 1, where NA values are ignored. Test it for at least two different vectors. (Make sure at least one has NAs!)
 
 ```{r}
@@ -57,6 +64,8 @@ flights |>
             se_dep = se(dep_delay))
 ```
 
+**The output looks like this because mean and our se function don't know how to handle NA values.**
+
 
 5. Make your `se` function handle NAs with an na.rm option. Test your new function (you can call it `se` again) on a vector that doesn't include NA and on the same vector with an added NA. **Be sure to check that it gives the expected output with na.rm = TRUE and na.rm = FALSE.** Make na.rm = FALSE the default value. Repeat #4.  (Hint: be sure when you divide by sample size you don't count any NAs)
 
@@ -95,12 +104,14 @@ both_na(test6x2, test6y2)
 7. Run your code from (6) with the following two vectors: `test_x <- c(1, 2, 3, NA, NA, NA)` and `test_y <- c(NA, 1, 2, 3, NA)`. Did you get the output you wanted or expected?  Modify your function using `if`, `else`, and `stop` to print an error if x and y are not the same length.  Then test again with `test_x`, `test_y` and the sets of vectors you used in (6).
 
 ```{r}
-both_na <- function(x, y) {
+#| error: TRUE
+both_na_mod <- function(x, y) {
   if(length(x) != length(y)) {
-    # stop("vectors have different lengths")
-    minval <- min(length(x), length(y))
-    x <- x[1:minval]
-    y <- y[1:minval]
+    stop("vectors have different lengths")
+    # replace stop(...) with below code if you want it to ignore the end of a longer vector instead of stopping
+    # minval <- min(length(x), length(y))
+    # x <- x[1:minval]
+    # y <- y[1:minval]
   }
   na_x <- is.na(x)
   na_y <- is.na(y)
@@ -109,7 +120,7 @@ both_na <- function(x, y) {
 test_x <- c(1, 2, 3, NA, NA, NA)
 test_y <- c(NA, 1, 2, 3, NA)
 
-both_na(test_x, test_y)
+both_na_mod(test_x, test_y)
 ```
 
 
@@ -188,8 +199,10 @@ foo1mod <- function(x) {
   sum(diff < 0)
 }
 
-test11x <- c(2, 1, NA, 5)
+test11x <- c(1,4,3,2) # should return 2
 foo1mod(test11x)
+test11x2 <- c(2, 1, NA, 5) # should return error
+foo1mod(test11x2)
 ```
 
 
@@ -334,6 +347,8 @@ df |>
 
 **[Pause to Ponder:]** Do you notice anything in the output above that gives you pause?
 
+**Since NA is filtered, that means new_a is only computed on 9 rows instead of the original 10**
+
 ```{r}
 # Create function to calculate weighted mean
 wt_mean <- function(x, w) {
@@ -344,6 +359,8 @@ wt_mean(1:6, 1:3)
 ```
 
 **[Pause to Ponder:]** Why is the answer to the last call above 7.67?  Aren't we taking a weighted mean of 1-6, all of which are below 7?
+
+**Since x is length 6 and w is length 3, w will be looped twice so we will have 1 + 4 + 9 + 4 + 10 + 18 = 46, which will then be divided by 1 + 2 + 3 = 6. This gives us 7.67.**
 
 ```{r}
 #| error: TRUE
@@ -362,6 +379,8 @@ wt_mean(1:6, 1:3)
 ```
 
 **[Pause to Ponder:]** What does the `call.` option do?
+
+**.call = FALSE removes the information regarding which function the error message came from. When it is set to TRUE, it will tell you which function and which values caused the issue.**
 
 ```{r}
 #| error: TRUE
@@ -383,7 +402,11 @@ rescale_w_error(temp)
 
 **[Pause to Ponder:]** Why can't we just use `if (is.na(x))` instead of `is.na(sum(x))`?
 
+**Because x is a vector, so it wouldn't apply unless x itself is NA. Using the sum function, if there is a single NA value in x, it will return NA.**
+
 **[Pause to Ponder:]** Predict what the code below will do, and (only) then run it to check.  Think about: why do we have `sort = sort`?  why not embrace `df`? why didn't we need `n` in the arguments?
+
+**new_function takes a data field, a variable, and a condition on this variable, then filters the data field by a condition given on the variable. It then counts the number of each variable and sorts it from highest to lowest. Then it adds a column of proportion of the whole. In the example it gives, it will filter by the listed manufacturers, then sort them from highest to lowest counts. sort = sort means that if we specify false, it will leave it in the original order. We don't need to embrace df but we need to embrace variables within df. We don't need n in the arguments because it is created in the function itself.**
 
 ```{r}
 #| eval: FALSE
@@ -407,6 +430,8 @@ mpg |> new_function(var = manufacturer,
 ```
 
 **[Pause to Ponder:]** Here's another nice use of `pick()`.  Predict what the function will do, then run the code to see if you are correct.
+
+**new_function takes a data field, rows, and columns and picks each unique combination of manufacturer and model, and cyl, and counts how many for each manufacturer and model. These counts are pivoted into columns, and NAs are replaced by 0s.**
 
 ```{r}
 #| eval: FALSE

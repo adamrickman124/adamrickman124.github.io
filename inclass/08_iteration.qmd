@@ -514,14 +514,26 @@ mean2
 
 # across()
 mean3 <- mtcars |>
-  summarize(across(everything(), mean))
+  summarize(
+    across(.cols = everything(), .fns = mean, .names = "mean_{.col}"))
 mean3
 
 # pivot_longer()
+mean4 <- mtcars |>
+  pivot_longer(everything()) |>
+  group_by(name) |>
+  summarize(
+    mean = mean(value)
+  )
+mean4
 ```
 
 
 2. Write a function that prints the mean of each *numeric* column in a data frame.  Try it on the `iris` data set. (Hint: `keep(is.numeric)`)
+
+```{r}
+num_mean <- function(df, )
+```
 
 
 3. Eliminate the for loop in each of the following examples by taking advantage of an existing function that works with vectors:
@@ -547,18 +559,34 @@ out
 
 4. Compute the number of unique values in each column of the `iris` data set using at least 2 of your favorite iteration methods.  Bonus points if you can use pivot_longer()!
 
+```{r}
+unique1 <- vector("double", ncol(iris))
+for (i in seq_along(iris)) {
+  unique1[[i]] = n_distinct(iris[[i]])
+}
+unique1
+
+unique2 <- iris |>
+  pivot_longer(everything(), values_transform = list(value = as.character)) |>
+  group_by(name) |>
+  summarize(
+    n_distinct = n_distinct(value)
+  )
+unique2
+```
+
 
 5. Carefully explain each step in the pipeline below:
 
 ```{r}
-show_missing <- function(df, group_vars, summary_vars = everything()) {
+show_missing <- function(df, group_vars, summary_vars = everything()) { # establishes a "show_missing" function that takes in a data frame, group variables, and summary variables (which is defaulted to everything)
   df |> 
-    group_by(pick({{ group_vars }})) |> 
+    group_by(pick({{ group_vars }})) |> # groups by the group variables
     summarize(
-      across({{ summary_vars }}, \(x) sum(is.na(x))),
-      .groups = "drop"
+      across({{ summary_vars }}, \(x) sum(is.na(x))), # counts the number of na values found in each category
+      .groups = "drop" # doesnt change the current tibble, but removes the grouping
     ) |>
-    select(where(\(x) any(x > 0)))
+    select(where(\(x) any(x > 0))) # selects rows where at least one of the columns located by "where" has at least one NA value
 }
 nycflights13::flights |> show_missing(c(year, month, day))
 ```
@@ -568,6 +596,13 @@ nycflights13::flights |> show_missing(c(year, month, day))
 
 ```{r}
 #| eval: FALSE
+
+summary_stats <- function(df, vars, stat_fcts) {
+  df |>
+    summarize(
+      across(.cols = {{ vars }}, .fns = stat_fcts)
+    )
+}
 
 summary_stats(mtcars, 
               vars = c(mpg, hp, wt), 

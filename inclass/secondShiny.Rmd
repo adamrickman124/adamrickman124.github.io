@@ -1,0 +1,49 @@
+---
+title: "Beaver Flex Dashboard"
+output: flexdashboard::flex_dashboard
+date: "2026-11-24"
+runtime: shiny
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## Beaver Alert
+
+```{r echo = FALSE}
+library(tidyverse)
+library(datasets)
+library(lubridate)
+beavers <- beaver1 |>
+  mutate(day = day - 345,
+         hour = (time - (time %% 100))/100,
+         minute = time - (hour*100),
+         time = hm(paste(hour, minute, sep = ":")))
+```
+
+Beaver
+==========================
+
+Inputs {.sidebar}
+-------------------------
+
+```{r, echo = FALSE}
+inputPanel(
+  selectInput("day12", label = "Day:",
+              choices = c(1, 2), selected = 1)
+)
+```
+
+Column
+-------------------------
+```{r, echo = FALSE}
+renderPlot({
+  ggplot(beavers2, aes(x = hour, y = temp)) +
+    geom_point()
+})
+```
+
