@@ -1,17 +1,8 @@
 ---
-title: "Adam Rickman"
-image: pics/soggyowl.jpg
+title: "Adam Rickman - Mini Project 1"
 toc: false
 about:
   template: jolla
-  image-shape: rectangle
-  image-width: 17em
-  links:
-    - text: GitHub
-      href: https://github.com/adamrickman124
-      target: _blank
-    - text: Email
-      href: mailto:rickma1@stolaf.edu
 ---
 
 # An Analysis of Kidz Bop Censorship
@@ -91,7 +82,7 @@ kidz_bop |> # category x axis
 
 Now that we've examined the most censored artists, I want to examine the general trend of much artists are censored overall. To do this, we will count up the number of censored lines in each song and take the mean number of censored lines per song by artist. We will then order the artists by this mean value.
 ```{r}
-#| echo: FALSE
+#| include: FALSE
 temp_censored_songz <- kidz_bop |>
   mutate(ogArtist = str_replace_all(ogArtist, ", | & ", "|")) |>
   separate_rows(ogArtist, sep = "\\|") |>
@@ -102,7 +93,10 @@ censored_songz <- temp_censored_songz |>
   group_by(ogArtist) |>
   summarize(mean_lines_censored = mean(lines_censored)) |>
   arrange(mean_lines_censored)
+```
 
+```{r}
+#| echo: FALSE
 ggplot() +
   geom_line(data = censored_songz, mapping = aes(x = fct_reorder(ogArtist, mean_lines_censored), y = mean_lines_censored, group = 1)) +
   geom_point(data = temp_censored_songz, mapping = aes(x = ogArtist, y = lines_censored), alpha = 0.2) +
@@ -122,14 +116,19 @@ Examining this graph, we see that there is an exponential trend. Artists have re
 In the Kidz Bop data set, some of the original song's lines had been cut entirely upon their adaptation to Kidz Bop. I want to determine which categories this most often occurs for, and whether the decision to cut lines has been modified over time. The plot below shows the proportions of lines cut by year and category, from which we can draw conclusions.
 
 ```{r}
-#| echo: FALSE
-kidz_bop |> # number/proportion of verses that are cut entirely rather than reworded (by category)
+#| include: FALSE
+kidz_bop2 <- kidz_bop |> # number/proportion of verses that are cut entirely rather than reworded (by category)
   mutate(cut_line = if_else(kbLyric == "cuts verse", TRUE, FALSE)) |>
   group_by(year, category) |>
   summarize(n = n(),
             num_cut = sum(cut_line),
             prop_cut = mean(cut_line)) |>
-  arrange(year) |>
+  arrange(year)
+```
+
+```{r}
+#| echo: FALSE
+kidz_bop2 |>
   ggplot(aes(x = year, y = prop_cut, color = category)) +
     geom_point(alpha = 0.4, show.legend = FALSE) +
     geom_smooth(se = FALSE, show.legend = FALSE) +

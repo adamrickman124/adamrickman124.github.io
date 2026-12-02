@@ -1,0 +1,187 @@
+---
+title: "Adam Rickman - Chloropleth Maps"
+toc: false
+about:
+  template: jolla
+---
+
+```{r}
+#| include: false
+
+# Initial packages required (we'll be adding more)
+library(tidyverse)
+library(mdsr)      # package associated with our MDSR book
+library(maps)
+library(sf)
+library(rvest)
+library(polite)
+library(leaflet)
+library(htmltools)
+```
+
+```{r}
+#| include: false
+
+# Get info to draw US states for geom_polygon (connect the lat-long points)
+library(maps)
+states_polygon <- as_tibble(map_data("state")) |>
+  select(region, group, order, lat, long)
+
+# See what the state (region) levels look like in states_polygon
+unique(states_polygon$region)
+
+
+# Get info to draw US states for geom_sf and leaflet (simple features
+#   object with multipolygon geometry column)
+library(sf)
+states_sf <- 
+  read_sf("https://rstudio.github.io/leaflet/json/us-states.geojson") |>
+  select(name, geometry)
+
+# See what the state (name) levels look like in states_sf
+unique(states_sf$name)
+
+
+# Load in state-wise data for filling our choropleth maps
+#   (Note that I selected my two variables of interest to simplify)
+library(poliscidata)   # may have to install first
+polisci_data <- as_tibble(poliscidata::states) |>
+  select(state, religiosity3, obama2012)
+```
+
+```{r}
+#| include: false
+# Make sure all keys have the same format before joining:
+#   all lower case, no internal or external spaces
+states_sf2 <- states_sf |>
+  mutate(name = str_replace_all(str_to_lower(name), " ", "")) |>
+  rename(state = "name") |>
+  filter(!state %in% c("alaska", "hawaii", "districtofcolumbia", "puertorico"))
+
+states_polygon2 <- states_polygon |>
+  mutate(region = str_replace_all(str_to_lower(region), " ", "")) |>
+  rename(state = "region") |>
+  filter(!state %in% c("alaska", "hawaii", "districtofcolumbia", "puertorico"))
+
+polisci_data2 <- polisci_data |>
+  mutate(state = str_replace_all(str_to_lower(state), " ", "")) |>
+  filter(!state %in% c("alaska", "hawaii"))
+
+chloro_final <- states_sf2 |>
+  full_join(states_polygon2, by = "state") |>
+  full_join(polisci_data2, by = "state")
+
+chloro_final
+```
+
+## Categorical Variable
+
+For my categorical variable, I wanted to examine religiosity in each state. In the polisci dataset, religiosity ranges from low to mid to high.
+
+
+**Static Plot:**
+```{r}
+#| echo: false
+chloro_final |>
+  ggplot() +
+  geom_sf(aes(fill = religiosity3)) +
+  labs(title = "Religiosity by State",
+       fill = "Religiosity") +
+  scale_fill_manual(values = c("lightgray", "pink", "red"))
+# be really careful with matching color order to factor level order
+```
+As we can see, the area most colloquially known as the Bible Belt in the Southern US has the highest religiosity in the country, where as the Northeast and West Coast has the lowest religiosity.
+
+**Interactive Plot:**
+
+```{r}
+#| echo: false
+chloro_final2 <- chloro_final |>
+  mutate(labels = str_c(state, ": ", religiosity3))
+
+# may use colorFactor() here
+labels <- lapply(chloro_final2$labels, HTML)
+
+factpal <- colorFactor(c("red", "lightgray", "pink"), levels(chloro_final2$religiosity3))
+
+leaflet(chloro_final2) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~factpal(religiosity3),
+    weight = 2,
+    opacity = 1,
+    color = "white",
+    dashArray = "3",
+    fillOpacity = 0.7,
+    highlightOptions = highlightOptions(
+      weight = 5,
+      color = "#666",
+      dashArray = "",
+      fillOpacity = 0.7,
+      bringToFront = TRUE),
+    label = labels,
+    labelOptions = labelOptions(
+      style = list("font-weight" = "normal", padding = "3px 8px"),
+      textsize = "15px",
+      direction = "auto")) |>
+   addLegend(pal = factpal, values = ~religiosity3, opacity = 0.7, title = NULL, position = "bottomright")
+```
+
+## Numeric Variable
+
+For my numeric variable, I thought it would be interesting to examine the percentage of votes that Obama recieved in the 2012 election.
+
+**Static Plot:**
+
+```{r}
+#| echo: false
+chloro_final |>
+  ggplot() +
+  geom_sf(aes(fill = obama2012)) +
+  labs(title = "% of Obama Votes in 2012 by State",
+       fill = "% of Obama Votes in 2012")
+```
+We see that states along the West Coast and the Northeast have the highest percentage of Obama votes, where as the cluster of Utah, Wyoming, and Idaho have the lowest percentage.
+
+**Interactive Plot:**
+
+```{r}
+#| echo: false
+chloro_final3 <- chloro_final |>
+  mutate(labels = str_c(state, ": ", obama2012, "% voted for Obama in 2012"))
+
+bins <- c(20, 30, 40, 50, 60, 70)
+pal <- colorBin("YlOrRd", domain = chloro_final3$obama2012, bins = bins)
+
+# If want more HTML formatting, use these lines instead of those above:
+#states <- states |>
+#  mutate(labels = glue("<strong>{name}</strong><br/>{density} people / #mi<sup>2</sup>"))
+
+labels <- lapply(chloro_final3$labels, HTML)
+
+leaflet(chloro_final3) |>
+  setView(-96, 37.8, 4) |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~pal(obama2012),
+    weight = 2,
+    opacity = 1,
+    color = "white",
+    dashArray = "3",
+    fillOpacity = 0.7,
+    highlightOptions = highlightOptions(
+      weight = 5,
+      color = "#666",
+      dashArray = "",
+      fillOpacity = 0.7,
+      bringToFront = TRUE),
+    label = labels,
+    labelOptions = labelOptions(
+      style = list("font-weight" = "normal", padding = "3px 8px"),
+      textsize = "15px",
+      direction = "auto")) |>
+   addLegend(pal = pal, values = ~obama2012, opacity = 0.7, title = NULL, position = "bottomright")
+```
+
+Source of data: polisci dataset

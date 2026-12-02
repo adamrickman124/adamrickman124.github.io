@@ -1,8 +1,11 @@
 ---
 title: "Adam Rickman"
+image: pics/soggyowl.jpg
 toc: false
 about:
   template: jolla
+  image-shape: rectangle
+  image-width: 17em
   links:
     - text: GitHub
       href: https://github.com/adamrickman124
@@ -11,10 +14,4 @@ about:
       href: mailto:rickma1@stolaf.edu
 ---
 
-This is a Quarto website.
-
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
-
-```{r}
-1 + 1
-```
+Hello! My name is Adam Rickman, and I am a senior Mathematics major and SDS concentrator at St. Olaf College. I am the treasurer of the St. Olaf Band, and I run the St. Olaf Horn Club!

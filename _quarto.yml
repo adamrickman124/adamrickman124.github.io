@@ -3,7 +3,8 @@ project:
   output-dir: docs
   render:
     - index.qmd
-    - about.qmd
+    - miniproject1.qmd
+    - chloropleth.qmd
 
 website:
   title: "Adam Rickman"
@@ -11,7 +12,10 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
+      - href: miniproject1.qmd
+        text: MP1
+      - href: chloropleth.qmd
+        text: Chloropleth
 
 format:
   html:
