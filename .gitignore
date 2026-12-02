@@ -1,5 +1,9 @@
+/.quarto/
+**/*.quarto_ipynb
 .Rproj.user
 .Rhistory
 .RData
-.Ruserdata
+.httr-oauth
+.DS_Store
+.quarto
 Alex_Adam_MiniProject2/
