@@ -1,5 +1,54 @@
 [
   {
+    "objectID": "miniproject1.html",
+    "href": "miniproject1.html",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "We will be using a data set comprised of lines of music that differ between the original song and the Kidz Bop cover of that song. Each row consists of the offending line, its Kidz Bop replacement, the offending word and its category (drugs, profanity, etc.), the original artist, song, and release date.\nUsing this data, I want to examine what category of word is most often censored or even cut, and general trends in artist censorship. Which artists have been censored the most, and is there a significant difference between these artists and artists with lower censorship? Additionally, using the “afinn” sentiments, I will examine any shifts in positive or negative sentiments between the original song lyrics and the new Kidz Bop version.\n\n\n\nWe first want to examine the most censored artists and what they are often most censored for. Cutting our data set to only the 10 artists with the highest number of censored lines (ensuring that songs with multiple artists are separated), we will plot the number of censored lines that each artist has in relation to the category of the offending word.\n\n\n\n\n\n\n\n\n\nFrom this, we can gauge that the most censored artists are primarily censored for lyrics focusing on drugs, sex, and profanity, where as not many of these lines are censored for violence, identity, or other offending words. It is also important to note that some artists have very high values in some categories, while very low values in other. For example, we can see that Macklemore and Ryan Lewis have extremely high values in profanity, but almost nothing in every other category.\nNow that we’ve examined the most censored artists, I want to examine the general trend of much artists are censored overall. To do this, we will count up the number of censored lines in each song and take the mean number of censored lines per song by artist. We will then order the artists by this mean value.\n\n\n\n\n\n\n\n\n\nExamining this graph, we see that there is an exponential trend. Artists have relatively low mean number of censors per song, until it spikes up on the right side of the graph. This implies that most artists that Kidz Bop chooses to cover may only have a few lines per song that need to be censored, but there are a select few that need substantative rewording.\n\n\n\nIn the Kidz Bop data set, some of the original song’s lines had been cut entirely upon their adaptation to Kidz Bop. I want to determine which categories this most often occurs for, and whether the decision to cut lines has been modified over time. The plot below shows the proportions of lines cut by year and category, from which we can draw conclusions.\n\n\n`geom_smooth()` using method = 'loess' and formula = 'y ~ x'\n\n\n\n\n\n\n\n\n\nAs we can see, profanity and violence have remained relatively consistent, with ~25% of their lines being cut throughout the years. Lines that reference drugs and sex have had a noticeable decline in proportion of lines cut, to the point where the most modern dates end at a similar proportion to profanity and violence. Identity has had a sharp decline in the most recent years, and the other category has risen steadily. These results might suggest shifts in priorities, or a willingness to replace lines about drugs and sex rather than cut them all together.\n\n\n\nWe want to examine the difference in sentiments between the original lyrics and the Kidz Bop lyrics, which we do by splitting each censored line into its individual words and joining them with afinn sentiments, which we can then plot below.\n\n\n\n\n\n\n\n\n\nAs we can see, where the original lyrics have some words down at -4 or -5, Kidz Bop replaces most severely negative words with less words that are less negative. This results in a spike in Kidz Bop lyrics at -1. One interesting thing to note is that the original lyrics have more positive associations that the Kidz Bop lyrics. This seems to be because words like “kiss” or “God”, which are words with positive associations, are censored regardless.\n\n\n\nFrom our analysis, we can gather that the top artists censored have far more censored lines than the average artist. The data also suggests that the proportion of lines that are cut entirely may be based on the category of the offending word. Finally, we learned that, while the original lyrics have very negative sentiments and some positive sentiments, the Kidz Bop lyrics have a high amount of slightly negative sentiments and a slightly lower amount of positive sentiments."
+  },
+  {
+    "objectID": "miniproject1.html#what-is-our-data",
+    "href": "miniproject1.html#what-is-our-data",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "We will be using a data set comprised of lines of music that differ between the original song and the Kidz Bop cover of that song. Each row consists of the offending line, its Kidz Bop replacement, the offending word and its category (drugs, profanity, etc.), the original artist, song, and release date.\nUsing this data, I want to examine what category of word is most often censored or even cut, and general trends in artist censorship. Which artists have been censored the most, and is there a significant difference between these artists and artists with lower censorship? Additionally, using the “afinn” sentiments, I will examine any shifts in positive or negative sentiments between the original song lyrics and the new Kidz Bop version."
+  },
+  {
+    "objectID": "miniproject1.html#which-artists-are-most-censored",
+    "href": "miniproject1.html#which-artists-are-most-censored",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "We first want to examine the most censored artists and what they are often most censored for. Cutting our data set to only the 10 artists with the highest number of censored lines (ensuring that songs with multiple artists are separated), we will plot the number of censored lines that each artist has in relation to the category of the offending word.\n\n\n\n\n\n\n\n\n\nFrom this, we can gauge that the most censored artists are primarily censored for lyrics focusing on drugs, sex, and profanity, where as not many of these lines are censored for violence, identity, or other offending words. It is also important to note that some artists have very high values in some categories, while very low values in other. For example, we can see that Macklemore and Ryan Lewis have extremely high values in profanity, but almost nothing in every other category.\nNow that we’ve examined the most censored artists, I want to examine the general trend of much artists are censored overall. To do this, we will count up the number of censored lines in each song and take the mean number of censored lines per song by artist. We will then order the artists by this mean value.\n\n\n\n\n\n\n\n\n\nExamining this graph, we see that there is an exponential trend. Artists have relatively low mean number of censors per song, until it spikes up on the right side of the graph. This implies that most artists that Kidz Bop chooses to cover may only have a few lines per song that need to be censored, but there are a select few that need substantative rewording."
+  },
+  {
+    "objectID": "miniproject1.html#which-categories-of-lines-are-cut-instead-of-reworded",
+    "href": "miniproject1.html#which-categories-of-lines-are-cut-instead-of-reworded",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "In the Kidz Bop data set, some of the original song’s lines had been cut entirely upon their adaptation to Kidz Bop. I want to determine which categories this most often occurs for, and whether the decision to cut lines has been modified over time. The plot below shows the proportions of lines cut by year and category, from which we can draw conclusions.\n\n\n`geom_smooth()` using method = 'loess' and formula = 'y ~ x'\n\n\n\n\n\n\n\n\n\nAs we can see, profanity and violence have remained relatively consistent, with ~25% of their lines being cut throughout the years. Lines that reference drugs and sex have had a noticeable decline in proportion of lines cut, to the point where the most modern dates end at a similar proportion to profanity and violence. Identity has had a sharp decline in the most recent years, and the other category has risen steadily. These results might suggest shifts in priorities, or a willingness to replace lines about drugs and sex rather than cut them all together."
+  },
+  {
+    "objectID": "miniproject1.html#how-does-sentiment-differ-between-original-lyrics-and-kidz-bop-lyrics",
+    "href": "miniproject1.html#how-does-sentiment-differ-between-original-lyrics-and-kidz-bop-lyrics",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "We want to examine the difference in sentiments between the original lyrics and the Kidz Bop lyrics, which we do by splitting each censored line into its individual words and joining them with afinn sentiments, which we can then plot below.\n\n\n\n\n\n\n\n\n\nAs we can see, where the original lyrics have some words down at -4 or -5, Kidz Bop replaces most severely negative words with less words that are less negative. This results in a spike in Kidz Bop lyrics at -1. One interesting thing to note is that the original lyrics have more positive associations that the Kidz Bop lyrics. This seems to be because words like “kiss” or “God”, which are words with positive associations, are censored regardless."
+  },
+  {
+    "objectID": "miniproject1.html#conclusion",
+    "href": "miniproject1.html#conclusion",
+    "title": "Adam Rickman - Mini Project 1",
+    "section": "",
+    "text": "From our analysis, we can gather that the top artists censored have far more censored lines than the average artist. The data also suggests that the proportion of lines that are cut entirely may be based on the category of the offending word. Finally, we learned that, while the original lyrics have very negative sentiments and some positive sentiments, the Kidz Bop lyrics have a high amount of slightly negative sentiments and a slightly lower amount of positive sentiments."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Adam Rickman",
+    "section": "",
+    "text": "Hello! My name is Adam Rickman, and I am a senior Mathematics major and SDS concentrator at St. Olaf College. I am the treasurer of the St. Olaf Band, and I run the St. Olaf Horn Club!"
+  },
+  {
     "objectID": "about.html",
     "href": "about.html",
     "title": "About",
@@ -7,10 +56,24 @@
     "text": "About this site\n\n1 + 1\n\n[1] 2"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Adam Rickman",
+    "objectID": "chloropleth.html",
+    "href": "chloropleth.html",
+    "title": "Adam Rickman - Chloropleth Maps",
     "section": "",
-    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n1 + 1\n\n[1] 2"
+    "text": "For my categorical variable, I wanted to examine religiosity in each state. In the polisci dataset, religiosity ranges from low to mid to high.\nStatic Plot:\n\n\n\n\n\n\n\n\n\nAs we can see, the area most colloquially known as the Bible Belt in the Southern US has the highest religiosity in the country, where as the Northeast and West Coast has the lowest religiosity.\nInteractive Plot:"
+  },
+  {
+    "objectID": "chloropleth.html#categorical-variable",
+    "href": "chloropleth.html#categorical-variable",
+    "title": "Adam Rickman - Chloropleth Maps",
+    "section": "",
+    "text": "For my categorical variable, I wanted to examine religiosity in each state. In the polisci dataset, religiosity ranges from low to mid to high.\nStatic Plot:\n\n\n\n\n\n\n\n\n\nAs we can see, the area most colloquially known as the Bible Belt in the Southern US has the highest religiosity in the country, where as the Northeast and West Coast has the lowest religiosity.\nInteractive Plot:"
+  },
+  {
+    "objectID": "chloropleth.html#numeric-variable",
+    "href": "chloropleth.html#numeric-variable",
+    "title": "Adam Rickman - Chloropleth Maps",
+    "section": "Numeric Variable",
+    "text": "Numeric Variable\nFor my numeric variable, I thought it would be interesting to examine the percentage of votes that Obama recieved in the 2012 election.\nStatic Plot:\n\n\n\n\n\n\n\n\n\nWe see that states along the West Coast and the Northeast have the highest percentage of Obama votes, where as the cluster of Utah, Wyoming, and Idaho have the lowest percentage.\nInteractive Plot:\n\n\n\n\n\n\nSource of data: polisci dataset"
   }
 ]
