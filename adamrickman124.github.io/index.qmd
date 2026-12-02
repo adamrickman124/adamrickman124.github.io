@@ -1,7 +1,13 @@
 ---
-title: "Adam Rickman - Home"
-editor_options: 
-  chunk_output_type: console
+title: "Adam Rickman"
+toc: false
+about: 
+  links:
+    - text: GitHub
+      href: https://github.com/adamrickman124
+      target: _blank 
+    - text: Email
+      href: mailto:rickma1@stolaf.edu
 ---
 
 This is a Quarto website.
